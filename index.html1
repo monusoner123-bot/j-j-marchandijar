@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J&J Merchandiser Pro v8</title>
+<style>
+  :root { --primary: #d90429; --dark: #1d3557; --bg: #f4f6f9; --card: #ffffff; --green: #2a9d8f; --orange: #e76f51; --blue: #0284c7; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: #222; padding-bottom: 75px; }
+  header { background: var(--primary); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  header h1 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+  .tabs { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #ddd; z-index: 100; }
+  .tab { flex: 1; padding: 10px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #666; border: none; background: none; cursor: pointer; }
+  .tab.active { color: var(--primary); border-top: 3px solid var(--primary); background: #fff5f6; }
+  .section { display: none; padding: 12px; }
+  .section.active { display: block; }
+  .card { background: var(--card); border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  label { font-size: 12px; font-weight: 700; color: #444; display: block; margin-bottom: 4px; }
+  select, input[type="text"], input[type="number"], input[type="date"], input[type="month"] {
+    width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 7px; font-size: 14px; margin-bottom: 8px;
+  }
+  .row { display: flex; gap: 8px; }
+  .col { flex: 1; }
+  .btn { background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn-green { background: var(--green); }
+  .btn-dark { background: var(--dark); }
+  .btn-orange { background: var(--orange); }
+  .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; }
+  .item-card { border-left: 4px solid var(--primary); padding: 10px; margin-bottom: 10px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+  .item-title { font-weight: 700; font-size: 13px; color: #111; }
+  .item-code { font-size: 11px; color: #666; margin-bottom: 6px; }
+  .badge { display: inline-block; padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+  .bg-sale { background: #e0f2fe; color: #0369a1; }
+  .bg-diff { background: #fef3c7; color: #b45309; }
+  .bg-ok { background: #dcfce7; color: #15803d; }
+  .bg-exp { background: #fee2e2; color: #b91c1c; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 6px; margin-top: 6px; }
+  .mini-label { font-size: 10px; color: #555; font-weight: 700; margin-bottom: 2px; }
+  .mini-input { padding: 6px !important; font-size: 12px !important; margin-bottom: 0 !important; text-align: center; }
+  video, canvas { width: 100%; border-radius: 8px; background: #000; max-height: 240px; object-fit: cover; }
+  .photo-thumb { width: 70px; height: 70px; object-fit: cover; border-radius: 6px; border: 1px solid #ccc; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #e2e8f0; padding: 6px; text-align: left; }
+  th { background: #f1f5f9; }
+  .alert-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 12px; }
+  .route-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
+  .pill { background: #e2e8f0; color: #1e293b; border: none; border-radius: 16px; padding: 5px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .pill.active-pill { background: var(--dark); color: #fff; }
+  .sos-card { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid var(--blue); }
+  .sos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .sos-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 6px; text-align: center; }
+  .sos-val { font-size: 16px; font-weight: 800; color: var(--dark); }
+  .sos-lbl { font-size: 10px; color: #555; font-weight: 700; }
+  .cat-sos-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed #cbd5e1; font-size: 12px; gap: 6px; }
+  .status-pill { background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <span>📦 J&J Merchandiser Pro</span>
+    <span class="status-pill" id="headerDate">v8 • Ready</span>
+  </h1>
+</header>
+
+<div id="tab-visit" class="section active">
+  <div id="expiryBanner" class="alert-box" style="display:none;"></div>
+
+  <div class="card">
+    <label>🗓️ Route / Din ke hisab se Store Filter</label>
+    <div class="route-pills">
+      <button type="button" class="pill active-pill" data-day="ALL" onclick="filterRoute('ALL', this)">Sabhi Stores (29)</button>
+      <button type="button" class="pill" data-day="Mon" onclick="filterRoute('Mon', this)">Mon (Vijay Nagar)</button>
+      <button type="button" class="pill" data-day="Tue" onclick="filterRoute('Tue', this)">Tue (Palda/LIG)</button>
+      <button type="button" class="pill" data-day="Wed" onclick="filterRoute('Wed', this)">Wed (Dewas)</button>
+      <button type="button" class="pill" data-day="Thu" onclick="filterRoute('Thu', this)">Thu (Marimata/MG)</button>
+      <button type="button" class="pill" data-day="Fri" onclick="filterRoute('Fri', this)">Fri (Rajendra Ngr)</button>
+      <button type="button" class="pill" data-day="Sat" onclick="filterRoute('Sat', this)">Sat (Ujjain/Khargone)</button>
+    </div>
+
+    <div class="row">
+      <div class="col" style="flex:1.4;">
+        <label>Store Chunein</label>
+        <select id="storeSelect" onchange="loadVisitForStore()"></select>
+      </div>
+      <div class="col">
+        <label>Visit Date</label>
+        <input type="date" id="visitDate" onchange="onManualDateChange()">
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <input type="text" id="newStoreInput" placeholder="Naya store naam (agar chahiye)...">
+      </div>
+      <div>
+        <button type="button" class="btn btn-dark" style="width:auto;" onclick="addStore()">+ Store</button>
+      </div>
+    </div>
+
+    <div class="row" style="align-items:center;">
+      <div class="col">
+        <input type="text" id="searchArticle" style="margin-bottom:0;" placeholder="🔍 Article naam, code ya barcode khojein..." onkeyup="renderArticles()">
+      </div>
+      <div>
+        <button type="button" class="btn btn-orange btn-sm" onclick="toggleBarcodeScanner('searchArticle')">📷 Scan</button>
+      </div>
+    </div>
+
+    <div id="scannerBox" style="display:none; margin-top:8px; background:#111; padding:8px; border-radius:8px; color:#fff;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px;">
+        <span>🎯 Product Barcode Camera ke samne rakhein</span>
+        <button type="button" class="btn btn-sm" style="padding:3px 8px;" onclick="stopBarcodeScanner()">Band Karein</button>
+      </div>
+      <video id="barcodeVideo" autoplay playsinline></video>
+      <div id="scanStatus" style="font-size:11px; color:#a7f3d0; margin-top:4px; text-align:center;">Scanning...</div>
+    </div>
+
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+      <button type="button" class="btn btn-sm btn-green" onclick="fillPrevClosing(true)">📥 Pichli Visit Stock Bharein</button>
+      <button type="button" class="btn btn-sm btn-dark" onclick="shareWhatsApp()">📲 WhatsApp Report</button>
+    </div>
+  </div>
+
+  <!-- SOS / FACING SHARE % CALCULATOR -->
+  <div class="card sos-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <label style="margin:0; color:var(--dark); font-size:13px;">📊 J&J Facing Share % (SOS Calculator)</label>
+      <span style="font-size:10px; color:#0369a1; font-weight:700;">Auto Calculate</span>
+    </div>
+    <p style="font-size:11px; color:#475569; margin:4px 0 8px 0;">
+      Niche articles mein <b>Shelf (Feet)</b> bharne par J&J Facing apne aap jud jayegi; yahan sirf <b>Total Category Feet</b> dalein.
+    </p>
+    <div class="row">
+      <div class="col">
+        <div class="mini-label">J&J Brand Facing (Feet)</div>
+        <input type="number" step="0.5" id="jjFacingInput" class="mini-input" placeholder="Auto / Manual" onchange="updateFacingField('jjManual', this.value)">
+      </div>
+      <div class="col">
+        <div class="mini-label">Total Category Facing (Feet)</div>
+        <input type="number" step="0.5" id="totalCatFacingInput" class="mini-input" placeholder="e.g. 20" onchange="updateFacingField('totalCat', this.value)">
+      </div>
+    </div>
+    <div class="sos-grid">
+      <div class="sos-box">
+        <div class="sos-val" id="sosJjDisp">0 ft</div>
+        <div class="sos-lbl">J&J Facing</div>
+      </div>
+      <div class="sos-box">
+        <div class="sos-val" id="sosCatDisp">0 ft</div>
+        <div class="sos-lbl">Total Category</div>
+      </div>
+      <div class="sos-box" style="background:#dcfce7; border-color:#86efac;">
+        <div class="sos-val" id="sosPctDisp" style="color:#15803d;">0%</div>
+        <div class="sos-lbl" style="color:#15803d;">J&J Share %</div>
+      </div>
+    </div>
+
+    <details style="margin-top:8px;">
+      <summary style="font-size:11px; font-weight:700; color:var(--dark); cursor:pointer;">📂 Category-wise Facing % Dekhein / Bharein (Sanpro, Baby, Facewash...)</summary>
+      <div id="catFacingContainer" style="margin-top:6px;"></div>
+    </details>
+  </div>
+
+  <!-- CAMERA SHELF PHOTO -->
+  <div class="card">
+    <label>📸 Shelf Display Photo Proof (Camera / Gallery)</label>
+    <div class="row" style="margin-bottom:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-sm btn-dark" onclick="startCamera()">🎥 Camera Chalu Karein</button>
+      <button type="button" class="btn btn-sm btn-green" id="snapBtn" style="display:none;" onclick="takePhoto()">📸 Photo Khinchein</button>
+      <label class="btn btn-sm" style="background:#457b9d; text-align:center; margin:0; cursor:pointer; display:inline-block;">
+        🖼️ Gallery / Phone Cam
+        <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="uploadPhoto(event)">
+      </label>
+    </div>
+    <video id="video" autoplay playsinline style="display:none;"></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+    <div id="photoGallery" style="display:flex; gap:8px; overflow-x:auto; margin-top:6px;"></div>
+  </div>
+
+  <div id="articlesContainer"></div>
+</div>
+
+<div id="tab-articles" class="section">
+  <div class="card">
+    <h3 style="margin:0 0 10px 0; font-size:15px;">➕ Naya Article Jodein</h3>
+    <label>Article Code</label>
+    <input type="text" id="artCode" placeholder="Jaise: 1311022685">
+    <label>Product Barcode (Optional)</label>
+    <div class="row">
+      <div class="col">
+        <input type="text" id="artBarcode" placeholder="Jaise: 8901012123456">
+      </div>
+      <div>
+        <button type="button" class="btn btn-orange btn-sm" onclick="scanForNewArticle()">📷 Scan</button>
+      </div>
+    </div>
+    <label>Article Name</label>
+    <input type="text" id="artName" placeholder="Jaise: J&J BABY CREAM 200GM">
+    <label>Brand / Category</label>
+    <select id="artCat">
+      <option value="Stayfree">Stayfree</option>
+      <option value="Johnson's Baby">Johnson's Baby</option>
+      <option value="Clean & Clear">Clean & Clear</option>
+      <option value="Neutrogena">Neutrogena</option>
+      <option value="Listerine">Listerine</option>
+      <option value="Carefree / OB">Carefree / OB</option>
+      <option value="Other">Other</option>
+    </select>
+    <button type="button" class="btn btn-green" onclick="addNewArticle()">✅ Article List Mein Jodein</button>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px 0; font-size:15px;">📋 Kul Articles: <span id="totalArtCount">0</span></h3>
+    <div id="manageArtList" style="max-height:380px; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<div id="tab-reports" class="section">
+  <div class="card">
+    <h3 style="margin:0 0 8px 0; font-size:15px;">📊 Monthly Sale & Facing % Report</h3>
+    <div class="row">
+      <div class="col">
+        <label>Mahina Chunein</label>
+        <input type="month" id="reportMonth" onchange="renderReports()">
+      </div>
+      <div class="col">
+        <label>Store Filter</label>
+        <select id="reportStore" onchange="renderReports()">
+          <option value="ALL">Sabhi Stores</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0; flex-wrap:wrap; gap:6px;">
+      <div id="reportSummary" style="font-weight:700; color:var(--dark); font-size:13px;"></div>
+      <button type="button" class="btn btn-green btn-sm" onclick="exportCSV()">📥 Excel (CSV) Download</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Article Name</th>
+            <th>Total Sale</th>
+            <th>Cur Stock</th>
+            <th>Avg Feet</th>
+            <th>Expiry</th>
+          </tr>
+        </thead>
+        <tbody id="reportTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tab-backup" class="section">
+  <div class="card">
+    <h3 style="margin:0 0 8px 0; font-size:15px;">💾 Data Backup & Restore</h3>
+    <p style="font-size:12px; color:#555;">Aapka sara data phone mein save rehta hai. Suraksha ke liye backup download karke rakhein.</p>
+    <button type="button" class="btn btn-dark" style="margin-bottom:8px;" onclick="exportBackup()">⬇️ Backup File Download Karein</button>
+    <label class="btn btn-green" style="text-align:center; cursor:pointer; display:block;">
+      ⬆️ Backup File Restore Karein
+      <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+    </label>
+  </div>
+</div>
+
+<div class="tabs">
+  <button type="button" class="tab active" onclick="switchTab('visit', this)">🏪 Store Visit</button>
+  <button type="button" class="tab" onclick="switchTab('articles', this)">📦 Articles</button>
+  <button type="button" class="tab" onclick="switchTab('reports', this)">📊 Monthly Sale</button>
+  <button type="button" class="tab" onclick="switchTab('backup', this)">💾 Backup</button>
+</div>
+
+<script>
+const DEFAULT_STORES = [
+  { name: "VMM Vijay Nagar", day: "Mon" },
+  { name: "Aranya Nagar Apollo", day: "Mon" },
+  { name: "Reliance Vijay Nagar", day: "Mon" },
+  { name: "Scheme No. 113 Apollo", day: "Mon" },
+  { name: "Scheme 54 Apollo", day: "Mon" },
+  { name: "VMM Palda", day: "Tue" },
+  { name: "LIG Road Apollo", day: "Tue" },
+  { name: "Nipania Main Road Apollo", day: "Tue" },
+  { name: "Deep Plaza Apollo", day: "Tue" },
+  { name: "Tulsi Nagar Apollo", day: "Tue" },
+  { name: "Dewas VMM", day: "Wed" },
+  { name: "Apollo Dewas", day: "Wed" },
+  { name: "Kailadevi Road Apollo Dewas", day: "Wed" },
+  { name: "Marimata VMM", day: "Thu" },
+  { name: "MG Road Apollo", day: "Thu" },
+  { name: "Kanchan Bagh Apollo", day: "Thu" },
+  { name: "60 Feet Road Apollo", day: "Thu" },
+  { name: "Aerodrome Road Apollo", day: "Thu" },
+  { name: "YN Road Apollo", day: "Thu" },
+  { name: "Rajendra Nagar VMM", day: "Fri" },
+  { name: "Hukma Khedi Smart SBZ", day: "Fri" },
+  { name: "Rajendra Nagar Apollo", day: "Fri" },
+  { name: "Annapurna Road Apollo", day: "Fri" },
+  { name: "Pithampur Vishal (VMM)", day: "Fri" },
+  { name: "Ujjain VMM", day: "Sat" },
+  { name: "SBZ Ujjain", day: "Sat" },
+  { name: "Smart Point Ujjain", day: "Sat" },
+  { name: "Khargone VMM", day: "Sat" },
+  { name: "Khargone SBZ", day: "Sat" }
+];
+
+const DEFAULT_ARTICLES = [
+  { code: "1311022685", barcode: "", name: "J&J-BABY_CRM-BABY CREAM-200GM-72PK", cat: "Johnson's Baby" },
+  { code: "1311026229", barcode: "", name: "J&J-BABY_CRM-MILK & RICE-200GM", cat: "Johnson's Baby" },
+  { code: "1311022447", barcode: "", name: "J&J-BABY_SOAP-75GX3-36PK", cat: "Johnson's Baby" },
+  { code: "1311026230", barcode: "", name: "J&J-BABY_SHMP-MILK & RICE WASH -200ML", cat: "Johnson's Baby" },
+  { code: "1311011578", barcode: "", name: "J&J-BABY_SOAP-MILKSP-75G-120PK", cat: "Johnson's Baby" },
+  { code: "1311011619", barcode: "", name: "J&J-BABY_WIPES-SKINCARE-72PC-12PK", cat: "Johnson's Baby" },
+  { code: "1311011581", barcode: "", name: "J&J-EAR_BUDS-BUDS-150PC-96PK", cat: "Johnson's Baby" },
+  { code: "1311020982", barcode: "", name: "CLN & CLR-FC_WS-LEMON-150ML-48PK", cat: "Clean & Clear" },
+  { code: "1311020981", barcode: "", name: "CLN & CLR-FC_WS-ME BRY-150MLX2 BOGO KT", cat: "Clean & Clear" },
+  { code: "1311014401", barcode: "", name: "CLN & CLR-FC_WS-FMNG FCWS-150ML BOGO KT", cat: "Clean & Clear" },
+  { code: "1311025065", barcode: "", name: "CLN & CLR-FC_WS-ALOE VERA-150ML BOGO KT", cat: "Clean & Clear" },
+  { code: "1311025066", barcode: "", name: "CLN & CLR-FC_WS-FMNG VIT C-150ML BOGO KT", cat: "Clean & Clear" },
+  { code: "1311023047", barcode: "", name: "STAYFREE-SNTRY_PD-DRYM ALNGHT-42PAD-24PK", cat: "Stayfree" },
+  { code: "1311022446", barcode: "", name: "STAYFREE-SNTRY_PD-SECURE NIGHT-18PAD", cat: "Stayfree" },
+  { code: "1311025225", barcode: "", name: "STAYFREE-SNTRY_PD-SECURE NIGHT-40PAD", cat: "Stayfree" },
+  { code: "1311018356", barcode: "", name: "STAYFREE-SNTRY_PD-SECURE XL 40 PAD", cat: "Stayfree" },
+  { code: "1311024605", barcode: "", name: "STAYFREE-SNTRY_PD-ADV ALL NIGHT XXL+ 16S", cat: "Stayfree" },
+  { code: "1311024606", barcode: "", name: "STAYFREE-SNTRY_PD-ADV ALL NIGHT XXL+ 8S", cat: "Stayfree" },
+  { code: "1311025325", barcode: "", name: "SF UT Advanced All Nights 42's", cat: "Stayfree" },
+  { code: "1311026227", barcode: "", name: "Stayfree ProComfort Period Panty M - L - Pack of 2", cat: "Stayfree" },
+  { code: "1311026226", barcode: "", name: "Stayfree ProComfort Period Panty L - XL - Pack of 2", cat: "Stayfree" },
+  { code: "1311026228", barcode: "", name: "Stayfree ProComfort Period Panty XL - XXL - Pack of 2", cat: "Stayfree" },
+  { code: "1311026206", barcode: "", name: "STAYFREE-SNTRY_PD-SECURE XPERT XL-18PAD", cat: "Stayfree" },
+  { code: "1311026205", barcode: "", name: "STAYFREE-SNTRY_PD-SECURE XPERT XL-42PAD", cat: "Stayfree" },
+  { code: "1311011588", barcode: "", name: "LISTRINE-MOUTHWASH-COOL MNT-80ML-48PK", cat: "Listerine" },
+  { code: "1311012847", barcode: "", name: "LISTRINE-MOUTHWASH-CAVITY FGT-80ML-72PK", cat: "Listerine" },
+  { code: "492848240", barcode: "", name: "NEUTROGENA HYDRO BOOST WATER GEL 50g CBD", cat: "Neutrogena" },
+  { code: "491961240", barcode: "", name: "C&C FO Face Wash 240ml", cat: "Clean & Clear" },
+  { code: "494496427", barcode: "", name: "Clean & Clear Aloe Vera Face Wash 240ml", cat: "Clean & Clear" },
+  { code: "494496428", barcode: "", name: "Clean & Clear Vitamin C Face Wash 240ml", cat: "Clean & Clear" },
+  { code: "490908449", barcode: "", name: "Neu Oil Free Acne Wash 175 ml PET", cat: "Neutrogena" },
+  { code: "490568335", barcode: "", name: "NEUTRO ULTRASHER SUNBLOCK SPF50+88mlTUBE", cat: "Neutrogena" },
+  { code: "490568037", barcode: "", name: "NEU DEEPCLEAN FACIAL CLNSER 50 ml PET", cat: "Neutrogena" },
+  { code: "494503514", barcode: "", name: "STAYFREE ADV ULT SFT SNTRY PD XXL 42N PP", cat: "Stayfree" },
+  { code: "494336438", barcode: "", name: "STAYFREE ADVN ALL NGT UTRASFT XXL42'S PP", cat: "Stayfree" },
+  { code: "494337301", barcode: "", name: "STAYFREE ADVANCED ALL NIGHTS XXL+ 16 PP", cat: "Stayfree" },
+  { code: "491433822", barcode: "", name: "STAYFREE SECURE XL WNG SANTRY PAD 40N PP", cat: "Stayfree" },
+  { code: "492172033", barcode: "", name: "STAYFREE SEC NGH CSC 320MM SNT PD 40N PP", cat: "Stayfree" },
+  { code: "492172032", barcode: "", name: "STAYFREE SECURE NIGHTS 18S SAN PAD PP", cat: "Stayfree" },
+  { code: "491487024", barcode: "", name: "STAYFREE DM ALNGT UL SNTRY NPK XXL 42NPP", cat: "Stayfree" },
+  { code: "494409912", barcode: "", name: "STAYFREE TAMPONS BY OB REG 20N PP", cat: "Carefree / OB" },
+  { code: "494409913", barcode: "", name: "STAYFREE TAMPONS BY OB SUPER 10N CBD", cat: "Carefree / OB" },
+  { code: "490002106", barcode: "", name: "CAREFREE SUPER DRY PANTY LINERS 20S PP", cat: "Carefree / OB" },
+  { code: "494788824", barcode: "", name: "Stayfree Xpert XL 40s", cat: "Stayfree" },
+  { code: "494788823", barcode: "", name: "Stayfree Secure Xpert 18", cat: "Stayfree" },
+  { code: "490538721", barcode: "", name: "Johnson's Baby Skincare Wipes 72s", cat: "Johnson's Baby" },
+  { code: "492366852", barcode: "", name: "Johnson's Baby Cream 200", cat: "Johnson's Baby" },
+  { code: "492172041", barcode: "", name: "JB Soap 75g Pack of 3s", cat: "Johnson's Baby" },
+  { code: "490002066", barcode: "", name: "JB No More Tears Shampoo 500 ml BMR", cat: "Johnson's Baby" },
+  { code: "490896775", barcode: "", name: "Johnson's Baby TTT Bath 500 ml BMR", cat: "Johnson's Baby" },
+  { code: "490538724", barcode: "", name: "Johnson's Baby Lotion 500 ml BMR", cat: "Johnson's Baby" }
+];
+
+const FACING_CATEGORIES = ["Stayfree", "Johnson's Baby", "Clean & Clear", "Neutrogena", "Listerine", "Carefree / OB"];
+
+function loadAppData() {
+  try {
+    const raw = localStorage.getItem('jj_merch_data_v8') ||
+                localStorage.getItem('jj_merch_data_v7') ||
+                localStorage.getItem('jj_merch_data_v6');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.stores) && Array.isArray(parsed.articles)) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return {
+    stores: DEFAULT_STORES,
+    articles: DEFAULT_ARTICLES,
+    visits: {}
+  };
+}
+
+let appData = loadAppData();
+
+function saveData() {
+  try {
+    localStorage.setItem('jj_merch_data_v8', JSON.stringify(appData));
+  } catch (e) {
+    alert("Storage full ho gayi hai! Purani photos hata kar Backup download karein.");
+  }
+}
+
+function getLocalTodayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+let currentTodayStr = getLocalTodayStr();
+let userPickedDate = false;
+
+function syncDateIfNeeded() {
+  const freshToday = getLocalTodayStr();
+  const hd = document.getElementById('headerDate');
+  if (hd) hd.innerText = `v8 • ${freshToday}`;
+  if (!userPickedDate && document.getElementById('visitDate').value !== freshToday) {
+    currentTodayStr = freshToday;
+    document.getElementById('visitDate').value = freshToday;
+    document.getElementById('reportMonth').value = freshToday.slice(0, 7);
+    loadVisitForStore();
+  }
+}
+
+function onManualDateChange() {
+  userPickedDate = (document.getElementById('visitDate').value !== getLocalTodayStr());
+  loadVisitForStore();
+}
+
+document.getElementById('visitDate').value = currentTodayStr;
+document.getElementById('reportMonth').value = currentTodayStr.slice(0, 7);
+document.getElementById('headerDate').innerText = `v8 • ${currentTodayStr}`;
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) syncDateIfNeeded();
+});
+window.addEventListener('focus', syncDateIfNeeded);
+setInterval(syncDateIfNeeded, 30000);
+
+let activeRouteDay = 'ALL';
+
+function filterRoute(day, btnEl) {
+  activeRouteDay = day;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active-pill'));
+  if (btnEl) btnEl.classList.add('active-pill');
+  renderStores();
+  loadVisitForStore();
+}
+
+function renderStores() {
+  const sel = document.getElementById('storeSelect');
+  const repSel = document.getElementById('reportStore');
+  const cur = sel.value;
+
+  const filteredStores = activeRouteDay === 'ALL'
+    ? appData.stores
+    : appData.stores.filter(s => s.day === activeRouteDay || s.day === 'Custom');
+
+  sel.innerHTML = filteredStores.map(s => `<option value="${s.name}">${s.name} (${s.day})</option>`).join('');
+  repSel.innerHTML = `<option value="ALL">Sabhi Stores</option>` + appData.stores.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+  if (cur && filteredStores.some(s => s.name === cur)) sel.value = cur;
+}
+
+function addStore() {
+  const val = document.getElementById('newStoreInput').value.trim();
+  if (!val) return;
+  if (!appData.stores.some(s => s.name.toLowerCase() === val.toLowerCase())) {
+    appData.stores.push({ name: val, day: activeRouteDay === 'ALL' ? 'Custom' : activeRouteDay });
+    saveData();
+    renderStores();
+    document.getElementById('storeSelect').value = val;
+    loadVisitForStore();
+  }
+  document.getElementById('newStoreInput').value = '';
+}
+
+function getVisitKey() {
+  return `${document.getElementById('storeSelect').value}_${document.getElementById('visitDate').value}`;
+}
+
+function getVisitObj() {
+  const key = getVisitKey();
+  if (!appData.visits[key]) {
+    appData.visits[key] = {
+      store: document.getElementById('storeSelect').value,
+      date: document.getElementById('visitDate').value,
+      items: {},
+      photos: [],
+      facing: { jjManual: "", totalCat: "", catTotals: {} }
+    };
+  }
+  if (!appData.visits[key].facing) {
+    appData.visits[key].facing = { jjManual: "", totalCat: "", catTotals: {} };
+  }
+  return appData.visits[key];
+}
+
+function loadVisitForStore() {
+  fillPrevClosing(false);
+  renderArticles();
+  renderFacingSOS();
+  renderPhotos();
+}
+
+function updateFacingField(field, val) {
+  const visit = getVisitObj();
+  visit.facing[field] = val === "" ? "" : (parseFloat(val) || 0);
+  saveData();
+  renderFacingSOS();
+}
+
+function updateCatTotalFacing(cat, val) {
+  const visit = getVisitObj();
+  if (!visit.facing.catTotals) visit.facing.catTotals = {};
+  visit.facing.catTotals[cat] = val === "" ? "" : (parseFloat(val) || 0);
+  saveData();
+  renderFacingSOS();
+}
+
+function getFacingStats(visit) {
+  let autoJjFeet = 0;
+  const catJjFeet = {};
+  FACING_CATEGORIES.forEach(c => catJjFeet[c] = 0);
+
+  appData.articles.forEach(a => {
+    const it = visit.items[a.code];
+    if (it && it.feet) {
+      const f = parseFloat(it.feet) || 0;
+      autoJjFeet += f;
+      if (catJjFeet[a.cat] !== undefined) catJjFeet[a.cat] += f;
+    }
+  });
+
+  const fObj = visit.facing || { jjManual: "", totalCat: "", catTotals: {} };
+  const jjFeet = (fObj.jjManual !== "" && fObj.jjManual !== undefined) ? parseFloat(fObj.jjManual) : autoJjFeet;
+  const totalCatFeet = parseFloat(fObj.totalCat) || 0;
+  const pct = totalCatFeet > 0 ? ((jjFeet / totalCatFeet) * 100).toFixed(1) : "0.0";
+
+  return { autoJjFeet, jjFeet, totalCatFeet, pct, catJjFeet, catTotals: fObj.catTotals || {} };
+}
+
+function renderFacingSOS() {
+  const visit = getVisitObj();
+  const { autoJjFeet, jjFeet, totalCatFeet, pct, catJjFeet, catTotals } = getFacingStats(visit);
+
+  const jjInp = document.getElementById('jjFacingInput');
+  const catInp = document.getElementById('totalCatFacingInput');
+  jjInp.value = (visit.facing.jjManual !== "" && visit.facing.jjManual !== undefined) ? visit.facing.jjManual : (autoJjFeet || "");
+  catInp.value = visit.facing.totalCat || "";
+
+  document.getElementById('sosJjDisp').innerText = `${jjFeet} ft`;
+  document.getElementById('sosCatDisp').innerText = `${totalCatFeet} ft`;
+  document.getElementById('sosPctDisp').innerText = `${pct}%`;
+
+  const catCont = document.getElementById('catFacingContainer');
+  catCont.innerHTML = FACING_CATEGORIES.map(cat => {
+    const cJj = catJjFeet[cat] || 0;
+    const cTot = parseFloat(catTotals[cat]) || 0;
+    const cPct = cTot > 0 ? ((cJj / cTot) * 100).toFixed(1) : "0.0";
+    return `<div class="cat-sos-row">
+      <div style="flex:1.2;"><b>${cat}</b><br><span style="color:#555;">J&J: ${cJj} ft</span></div>
+      <div style="flex:1;">
+        <input type="number" step="0.5" class="mini-input" placeholder="Cat Feet" value="${catTotals[cat] || ''}" onchange="updateCatTotalFacing('${cat}', this.value)">
+      </div>
+      <div style="width:55px; text-align:right; font-weight:800; color:#15803d;">${cPct}%</div>
+    </div>`;
+  }).join('');
+}
+
+function updateItemField(code, field, value) {
+  const visit = getVisitObj();
+  if (!visit.items[code]) {
+    visit.items[code] = { prev: 0, opening: 0, added: 0, feet: 0, compOffer: "", storeOffer: "", expiry: "" };
+  }
+  if (field === 'compOffer' || field === 'storeOffer' || field === 'expiry') {
+    visit.items[code][field] = value;
+  } else {
+    visit.items[code][field] = parseFloat(value) || 0;
+  }
+  saveData();
+  renderArticles();
+  if (field === 'feet') renderFacingSOS();
+}
+
+function fillPrevClosing(showAlert) {
+  const store = document.getElementById('storeSelect').value;
+  const curDate = document.getElementById('visitDate').value;
+  const pastKeys = Object.keys(appData.visits)
+    .filter(k => appData.visits[k].store === store && appData.visits[k].date < curDate)
+    .sort();
+  if (pastKeys.length === 0) {
+    if (showAlert) alert("Is store ki koi pichli visit record nahi mili.");
+    return;
+  }
+  const lastVisit = appData.visits[pastKeys[pastKeys.length - 1]];
+  const curVisit = getVisitObj();
+  let updated = false;
+  for (let code in lastVisit.items) {
+    const lastItem = lastVisit.items[code];
+    const lastClosing = (lastItem.opening || 0) + (lastItem.added || 0);
+    if (!curVisit.items[code]) curVisit.items[code] = { prev: 0, opening: 0, added: 0, feet: 0, compOffer: "", storeOffer: "", expiry: "" };
+    if (showAlert || !curVisit.items[code].prev) {
+      curVisit.items[code].prev = lastClosing;
+      updated = true;
+    }
+    if (lastItem.expiry && !curVisit.items[code].expiry) curVisit.items[code].expiry = lastItem.expiry;
+  }
+  if (updated) saveData();
+  if (showAlert) {
+    renderArticles();
+    alert(`Pichli visit (${lastVisit.date}) ka closing stock bhar diya gaya hai!`);
+  }
+}
+
+function getExpiryStatus(expStr) {
+  if (!expStr) return null;
+  const expDate = new Date(expStr + "-01");
+  const now = new Date();
+  const diffDays = Math.ceil((expDate - now) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return { label: `🚨 EXPIRED (${expStr})` };
+  if (diffDays <= 60) return { label: `⏳ Near Expiry (${expStr})` };
+  return null;
+}
+
+function renderArticles() {
+  const q = document.getElementById('searchArticle').value.toLowerCase();
+  const visit = getVisitObj();
+  const container = document.getElementById('articlesContainer');
+
+  let expAlerts = [];
+  appData.articles.forEach(art => {
+    const d = visit.items[art.code];
+    if (d && d.expiry) {
+      const st = getExpiryStatus(d.expiry);
+      if (st) expAlerts.push(`<b>${art.name}</b>: ${st.label}`);
+    }
+  });
+  const banner = document.getElementById('expiryBanner');
+  if (expAlerts.length > 0) {
+    banner.style.display = 'block';
+    banner.innerHTML = `⚠️ <b>Expiry Alert (${visit.store}):</b><br>` + expAlerts.join('<br>');
+  } else {
+    banner.style.display = 'none';
+  }
+
+  const filtered = appData.articles.filter(a =>
+    a.name.toLowerCase().includes(q) ||
+    a.code.toLowerCase().includes(q) ||
+    (a.barcode && a.barcode.toLowerCase().includes(q))
+  );
+
+  container.innerHTML = filtered.map(art => {
+    const d = visit.items[art.code] || { prev: 0, opening: 0, added: 0, feet: 0, compOffer: "", storeOffer: "", expiry: "" };
+    const saleOut = Math.max(0, (d.prev || 0) - (d.opening || 0));
+    const curStock = (d.opening || 0) + (d.added || 0);
+    const hasDiff = (d.compOffer || d.storeOffer) && (d.compOffer.trim().toLowerCase() !== d.storeOffer.trim().toLowerCase());
+    const expSt = getExpiryStatus(d.expiry);
+
+    return `<div class="item-card">
+      <div class="item-title">${art.name}</div>
+      <div class="item-code">Code: <b>${art.code}</b> ${art.barcode ? `| Barcode: <b>${art.barcode}</b>` : ''} | ${art.cat}</div>
+      <div style="margin-bottom:6px; display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="badge bg-sale">Sale-Out: ${saleOut}</span>
+        <span class="badge bg-ok">Current Stock: ${curStock}</span>
+        ${hasDiff ? `<span class="badge bg-diff">⚠️ Offer Difference!</span>` : ''}
+        ${expSt ? `<span class="badge bg-exp">${expSt.label}</span>` : ''}
+      </div>
+      <div class="grid-4">
+        <div>
+          <div class="mini-label">Pichla Stock</div>
+          <input type="number" class="mini-input" value="${d.prev || ''}" placeholder="0" onchange="updateItemField('${art.code}','prev',this.value)">
+        </div>
+        <div>
+          <div class="mini-label">Aaj Mila (Open)</div>
+          <input type="number" class="mini-input" value="${d.opening || ''}" placeholder="0" onchange="updateItemField('${art.code}','opening',this.value)">
+        </div>
+        <div>
+          <div class="mini-label">New Fill (+)</div>
+          <input type="number" class="mini-input" value="${d.added || ''}" placeholder="0" onchange="updateItemField('${art.code}','added',this.value)">
+        </div>
+        <div>
+          <div class="mini-label">Shelf (Feet)</div>
+          <input type="number" step="0.5" class="mini-input" value="${d.feet || ''}" placeholder="0" onchange="updateItemField('${art.code}','feet',this.value)">
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <div class="mini-label">Company Offer</div>
+          <input type="text" class="mini-input" value="${d.compOffer || ''}" placeholder="e.g. 20% Off" onchange="updateItemField('${art.code}','compOffer',this.value)">
+        </div>
+        <div>
+          <div class="mini-label">Store Offer</div>
+          <input type="text" class="mini-input" value="${d.storeOffer || ''}" placeholder="e.g. 15% Off" onchange="updateItemField('${art.code}','storeOffer',this.value)">
+        </div>
+        <div>
+          <div class="mini-label">Expiry (Month)</div>
+          <input type="month" class="mini-input" value="${d.expiry || ''}" onchange="updateItemField('${art.code}','expiry',this.value)">
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let barcodeStream = null;
+let barcodeInterval = null;
+let scanTargetInput = 'searchArticle';
+
+function scanForNewArticle() {
+  switchTab('visit', document.querySelectorAll('.tab')[0]);
+  toggleBarcodeScanner('artBarcode');
+}
+
+async function toggleBarcodeScanner(target) {
+  scanTargetInput = target || 'searchArticle';
+  const box = document.getElementById('scannerBox');
+  if (box.style.display === 'block') {
+    stopBarcodeScanner();
+    return;
+  }
+  box.style.display = 'block';
+  try {
+    barcodeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    const v = document.getElementById('barcodeVideo');
+    v.srcObject = barcodeStream;
+
+    if ('BarcodeDetector' in window) {
+      const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
+      barcodeInterval = setInterval(async () => {
+        try {
+          const barcodes = await detector.detect(v);
+          if (barcodes.length > 0) {
+            handleScannedCode(barcodes[0].rawValue);
+          }
+        } catch (err) {}
+      }, 400);
+    } else {
+      document.getElementById('scanStatus').innerText = "Browser mein auto-barcode detector nahi hai. Search box mein code type karein.";
+    }
+  } catch (e) {
+    alert("Camera permission nahi mili.");
+    stopBarcodeScanner();
+  }
+}
+
+function handleScannedCode(code) {
+  stopBarcodeScanner();
+  if (scanTargetInput === 'artBarcode') {
+    switchTab('articles', document.querySelectorAll('.tab')[1]);
+    document.getElementById('artBarcode').value = code;
+    alert("Barcode scan ho gaya: " + code);
+    return;
+  }
+  document.getElementById('searchArticle').value = code;
+  renderArticles();
+}
+
+function stopBarcodeScanner() {
+  if (barcodeInterval) clearInterval(barcodeInterval);
+  if (barcodeStream) barcodeStream.getTracks().forEach(t => t.stop());
+  document.getElementById('scannerBox').style.display = 'none';
+}
+
+let camStream = null;
+async function startCamera() {
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    const v = document.getElementById('video');
+    v.srcObject = camStream;
+    v.style.display = 'block';
+    document.getElementById('snapBtn').style.display = 'inline-block';
+  } catch (e) {
+    alert("Camera permission nahi mili. Aap 'Gallery / Phone Cam' button se directly photo khinch sakte hain.");
+  }
+}
+
+function takePhoto() {
+  const v = document.getElementById('video');
+  const c = document.getElementById('canvas');
+  c.width = 480;
+  c.height = (v.videoHeight / v.videoWidth) * 480;
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const dataUrl = c.toDataURL('image/jpeg', 0.6);
+  const visit = getVisitObj();
+  visit.photos.push(dataUrl);
+  saveData();
+  renderPhotos();
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  v.style.display = 'none';
+  document.getElementById('snapBtn').style.display = 'none';
+}
+
+function uploadPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const c = document.getElementById('canvas');
+      c.width = 480;
+      c.height = (img.height / img.width) * 480;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const visit = getVisitObj();
+      visit.photos.push(c.toDataURL('image/jpeg', 0.6));
+      saveData();
+      renderPhotos();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderPhotos() {
+  const visit = getVisitObj();
+  document.getElementById('photoGallery').innerHTML = (visit.photos || []).map((p, idx) =>
+    `<img src="${p}" class="photo-thumb" onclick="viewPhoto(${idx})">`
+  ).join('');
+}
+
+function viewPhoto(idx) {
+  const visit = getVisitObj();
+  const win = window.open();
+  if (win) win.document.write(`<img src="${visit.photos[idx]}" style="width:100%;">`);
+}
+
+function addNewArticle() {
+  const code = document.getElementById('artCode').value.trim();
+  const barcode = document.getElementById('artBarcode').value.trim();
+  const name = document.getElementById('artName').value.trim();
+  const cat = document.getElementById('artCat').value;
+  if (!code || !name) return alert("Code aur Article Name dono bharein!");
+  appData.articles.unshift({ code, barcode, name, cat });
+  saveData();
+  document.getElementById('artCode').value = '';
+  document.getElementById('artBarcode').value = '';
+  document.getElementById('artName').value = '';
+  renderManageArticles();
+  renderArticles();
+  alert("Naya article add ho gaya!");
+}
+
+function renderManageArticles() {
+  document.getElementById('totalArtCount').innerText = appData.articles.length;
+  document.getElementById('manageArtList').innerHTML = appData.articles.map((a, i) => `<div style="padding:6px 0; border-bottom:1px solid #eee; font-size:12px; display:flex; justify-content:space-between; align-items:center;">
+    <div><b>${a.name}</b><br><span style="color:#666;">Code: ${a.code} ${a.barcode ? `| Barcode: ${a.barcode}` : ''} | ${a.cat}</span></div>
+    <button type="button" style="background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; padding:4px 8px; font-weight:bold;" onclick="deleteArt(${i})">X</button>
+  </div>`).join('');
+}
+
+function deleteArt(idx) {
+  if (confirm("Kya aap is article ko hatana chahte hain?")) {
+    appData.articles.splice(idx, 1);
+    saveData();
+    renderManageArticles();
+    renderArticles();
+  }
+}
+
+function getReportData() {
+  const month = document.getElementById('reportMonth').value;
+  const store = document.getElementById('reportStore').value;
+  const stats = {};
+  let totalSoldAll = 0;
+  let sosPctSum = 0;
+  let sosCount = 0;
+
+  Object.values(appData.visits).forEach(v => {
+    if (!v.date.startsWith(month)) return;
+    if (store !== 'ALL' && v.store !== store) return;
+
+    const fStat = getFacingStats(v);
+    if (fStat.totalCatFeet > 0) {
+      sosPctSum += parseFloat(fStat.pct);
+      sosCount++;
+    }
+
+    for (let code in v.items) {
+      const it = v.items[code];
+      const sold = Math.max(0, (it.prev || 0) - (it.opening || 0));
+      const cur = (it.opening || 0) + (it.added || 0);
+      if (!stats[code]) stats[code] = { sold: 0, cur: 0, feetSum: 0, count: 0, expiry: '' };
+      stats[code].sold += sold;
+      stats[code].cur = cur;
+      if (it.feet) { stats[code].feetSum += it.feet; stats[code].count++; }
+      if (it.expiry) stats[code].expiry = it.expiry;
+      totalSoldAll += sold;
+    }
+  });
+  const avgSos = sosCount > 0 ? (sosPctSum / sosCount).toFixed(1) : "0.0";
+  return { month, store, stats, totalSoldAll, avgSos };
+}
+
+function renderReports() {
+  const { stats, totalSoldAll, avgSos } = getReportData();
+  document.getElementById('reportSummary').innerText = `Sale: ${totalSoldAll} Units | Avg J&J Facing: ${avgSos}%`;
+  const tbody = document.getElementById('reportTableBody');
+  tbody.innerHTML = appData.articles.map(a => {
+    const s = stats[a.code] || { sold: 0, cur: 0, feetSum: 0, count: 0, expiry: '' };
+    if (s.sold === 0 && s.cur === 0 && !s.expiry) return '';
+    const avgFeet = s.count ? (s.feetSum / s.count).toFixed(1) : '-';
+    const expSt = getExpiryStatus(s.expiry);
+    const expText = expSt ? `<span style="color:#b91c1c; font-weight:bold;">${s.expiry}</span>` : (s.expiry || '-');
+    return `<tr><td><b>${a.name}</b><br><small>${a.code}</small></td><td><b>${s.sold}</b></td><td>${s.cur}</td><td>${avgFeet} ft</td><td>${expText}</td></tr>`;
+  }).join('') || `<tr><td colspan="5" style="text-align:center;">Is mahine ka koi data nahi mila</td></tr>`;
+}
+
+function exportCSV() {
+  const { month, store, stats, avgSos } = getReportData();
+  let csv = `Store: ${store},Month: ${month},Avg J&J Facing Share %: ${avgSos}%\n`;
+  csv += "Article Code,Article Name,Category,Total Sale-Out,Current Stock,Avg Shelf Feet,Expiry Month\n";
+  let rows = 0;
+  appData.articles.forEach(a => {
+    const s = stats[a.code];
+    if (s && (s.sold > 0 || s.cur > 0 || s.expiry)) {
+      rows++;
+      const avgFeet = s.count ? (s.feetSum / s.count).toFixed(1) : '0';
+      csv += `"${a.code}","${a.name.replace(/"/g, '""')}","${a.cat}",${s.sold},${s.cur},${avgFeet},"${s.expiry || ''}"\n`;
+    }
+  });
+  if (rows === 0) return alert("Download karne ke liye is mahine koi data nahi hai!");
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `JJ_Sale_Report_${store}_${month}.csv`;
+  link.click();
+}
+
+function shareWhatsApp() {
+  const visit = getVisitObj();
+  const { jjFeet, totalCatFeet, pct, catJjFeet, catTotals } = getFacingStats(visit);
+  let msg = `*J&J Merchandising Report*\nStore: *${visit.store}*\nDate: *${visit.date}*\n`;
+  if (totalCatFeet > 0 || jjFeet > 0) {
+    msg += `📊 *J&J Facing Share:* ${jjFeet}ft / ${totalCatFeet}ft (*${pct}%*)\n`;
+    FACING_CATEGORIES.forEach(cat => {
+      const cTot = parseFloat(catTotals[cat]) || 0;
+      const cJj = catJjFeet[cat] || 0;
+      if (cTot > 0) {
+        const cPct = ((cJj / cTot) * 100).toFixed(1);
+        msg += `   • ${cat}: ${cJj}/${cTot}ft (${cPct}%)\n`;
+      }
+    });
+  }
+  msg += `\n`;
+  let count = 0;
+  appData.articles.forEach(a => {
+    const d = visit.items[a.code];
+    if (d && (d.opening || d.added || d.prev || d.feet || d.expiry)) {
+      count++;
+      const sale = Math.max(0, (d.prev || 0) - (d.opening || 0));
+      const cur = (d.opening || 0) + (d.added || 0);
+      msg += `${count}. *${a.name}*\n   Stock: ${cur} | Sale: ${sale} | Shelf: ${d.feet || 0}ft\n`;
+      if (d.compOffer || d.storeOffer) msg += `   Offer (Co/Store): ${d.compOffer || '-'} / ${d.storeOffer || '-'}\n`;
+      if (d.expiry) msg += `   Expiry: ${d.expiry}\n`;
+    }
+  });
+  if (count === 0 && totalCatFeet === 0) return alert("Pehle kam se kam ek article ka stock ya facing bharein!");
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function exportBackup() {
+  const tStr = getLocalTodayStr();
+  const blob = new Blob([JSON.stringify(appData)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `JJ_Merchandiser_Backup_${tStr}.json`;
+  a.click();
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      appData = JSON.parse(ev.target.result);
+      saveData();
+      renderStores();
+      renderArticles();
+      renderFacingSOS();
+      renderManageArticles();
+      alert("Backup successfully restore ho gaya!");
+    } catch (err) { alert("Galat backup file!"); }
+  };
+  reader.readAsText(file);
+}
+
+function switchTab(tabName, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  el.classList.add('active');
+  if (tabName === 'articles') renderManageArticles();
+  if (tabName === 'reports') renderReports();
+}
+
+renderStores();
+loadVisitForStore();
+</script>
+</body>
+</html>
